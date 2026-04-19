@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> ShikkhaSafari- Push Notification</title>
+</head>
+<body>
+    <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-messaging-compat.js"></script>
+
+    <script>
+      // আপনার WebExamCare-এর Firebase কনফিগারেশন
+      const firebaseConfig = {
+        apiKey: "AIzaSyAeEpcyJCD7boV68iD5wc-ZY3pqWFkp6XU",
+        authDomain: "yuausjwjjsj.firebaseapp.com",
+        projectId: "yuausjwjjsj",
+        storageBucket: "yuausjwjjsj.firebasestorage.app",
+        messagingSenderId: "992980739833",
+        appId: "1:992980739833:web:59e19ecef297b8682e6428",
+        measurementId: "G-VLEB6F6VC6"
+      };
+
+      // Firebase ইনিশিয়ালাইজ করা
+      firebase.initializeApp(firebaseConfig);
+      const messaging = firebase.messaging();
+
+      // পারমিশন চাওয়া এবং টোকেন সংগ্রহ করা
+      Notification.requestPermission().then(function(permission) {
+        if (permission === 'granted') {
+          console.log('Notification permission granted.');
+          
+          // আপনার VAPID Key
+          messaging.getToken({ vapidKey: 'BC02de8DkJeaVYxpam0pg0WHaoN0oEOonmnRcnCWz5RA7luIVeWdzxxblrlJLoBMgJk9iom9L6-bHMe1k0M05zE' }).then(function(currentToken) {
+            if (currentToken) {
+              console.log('Success! Device Token:', currentToken);
+            } else {
+              console.log('No registration token available.');
+            }
+          }).catch(function(err) {
+            console.log('An error occurred while retrieving token: ', err);
+          });
+        } else {
+          console.log('Permission not granted');
+        }
+      });
+
+      // ফোরগ্রাউন্ড নোটিফিকেশন (ইউজার সাইটে থাকাকালীন মেসেজ আসলে)
+      messaging.onMessage(function(payload) {
+        console.log('Message received in foreground: ', payload);
+        
+        const notificationTitle = payload.notification.title;
+        const notificationOptions = {
+          body: payload.notification.body,
+          // আপনার ওয়েবসাইটের ১৬:৯ রেশিওর লোগো বা থাম্বনেইলের ডিরেক্ট লিংক এখানে দিন
+          icon: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhayuJbEff7Z61FBn7nFtY-QJp8Mq0O6xVCC_lMQNu63IcZUAAZFYWCUXrioX6dbkZNnJkv2LJrmm8cRmoOIDZqVqNzQEUyQ8lx4aQDa13eTQrvjyJbYx3xdD3VDiVZO1VyaZrXZMwjDrKJdfyobfaiT85_8h68q3kYWFeA8O6uQy2ZXeNH8RvE3raIS3Ur/s1600/favicon.png' 
+        };
+        
+        new Notification(notificationTitle, notificationOptions);
+      });
+    </script>
+</body>
+</html>
